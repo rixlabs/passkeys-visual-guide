@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passkeys Cryptography: Visual Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0 20px 20px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            padding-top: 100px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .primary-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .secondary-btn {
+            background: #e0e7ff;
+            color: #667eea;
+        }
+
+        .secondary-btn:hover {
+            background: #c7d2fe;
+        }
+
+        .secondary-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .phase-container {
+            margin-bottom: 40px;
+        }
+
+        .phase-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .visual-area {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            min-height: 300px;
+            position: relative;
+        }
+
+        .step {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            opacity: 0.3;
+            transition: all 0.5s;
+        }
+
+        .step.active {
+            opacity: 1;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+            transform: translateX(5px);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .step-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .step-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .math-formula {
+            background: #fff5e6;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            color: #d97706;
+            margin: 10px 0;
+            border-left: 3px solid #f59e0b;
+        }
+
+        .variable-box {
+            display: inline-block;
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            margin: 5px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .flow-diagram {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .flow-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            min-width: 150px;
+            border: 2px solid #e0e7ff;
+            transition: all 0.3s;
+        }
+
+        .flow-box.highlight {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: scale(1.05);
+        }
+
+        .flow-arrow {
+            font-size: 2em;
+            color: #667eea;
+        }
+
+        .legend {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 2px dashed #667eea;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .legend-item {
+            margin: 8px 0;
+            color: #666;
+        }
+
+        .curve-visualization {
+            width: 100%;
+            height: 400px;
+            background: white;
+            border-radius: 8px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e7ff;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 3px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .flow-diagram {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Passkeys Cryptography</h1>
+        <p class="subtitle">Interactive Visual Guide to ECDSA Signing</p>
+
+        <div class="controls">
+            <button class="primary-btn" onclick="startDemo()">▶ Start Demo</button>
+            <button class="secondary-btn" onclick="nextStep()" id="nextBtn" disabled>Next Step →</button>
+            <button class="secondary-btn" onclick="resetDemo()">↻ Reset</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <!-- Phase 1: Setup -->
+        <div class="phase-container" id="phase1">
+            <h2 class="phase-title">Phase 1: Initial Setup (Registration)</h2>
+            
+            <div class="visual-area">
+                <div class="flow-diagram">
+                    <div class="flow-box" id="box-generator">
+                        <div style="font-size: 2em; margin-bottom: 10px;">📍</div>
+                        <strong>Generator G</strong>
+                        <div style="font-size: 0.9em; color: #666; margin-top: 5px;">Fixed point on curve</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box" id="box-private">
+                        <div style="font-size: 2em; margin-bottom: 10px;">🔑</div>
+                        <strong>Private Key d</strong>
+                        <div style="font-size: 0.9em; color: #666; margin-top: 5px;">Random secret number</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box" id="box-public">
+                        <div style="font-size: 2em; margin-bottom: 10px;">🔓</div>
+                        <strong>Public Key Q</strong>
+                        <div style="font-size: 0.9em; color: #666; margin-top: 5px;">Q = d × G</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box" id="box-server">
+                        <div style="font-size: 2em; margin-bottom: 10px;">🖥️</div>
+                        <strong>Server</strong>
+                        <div style="font-size: 0.9em; color: #666; margin-top: 5px;">Stores Q only</div>
+                    </div>
+                </div>
+
+                <div class="curve-visualization" id="curveCanvas"></div>
+            </div>
+
+            <div class="step" id="step1">
+                <div class="step-title">
+                    <span class="step-number">1</span>
+                    Generate Private Key
+                </div>
+                <div class="step-description">
+                    Your device creates a random large number called the private key <span class="variable-box">d</span>. 
+                    This is your permanent secret, stored securely in your device's secure enclave.
+                </div>
+                <div class="math-formula">d = random_large_number()</div>
+            </div>
+
+            <div class="step" id="step2">
+                <div class="step-title">
+                    <span class="step-number">2</span>
+                    Compute Public Key
+                </div>
+                <div class="step-description">
+                    Using elliptic curve math, multiply the generator point <span class="variable-box">G</span> 
+                    by your private key <span class="variable-box">d</span> to get your public key <span class="variable-box">Q</span>.
+                </div>
+                <div class="math-formula">Q = d × G</div>
+                <div class="step-description" style="margin-top: 10px;">
+                    <strong>Key insight:</strong> Computing Q from d is easy, but computing d from Q is virtually impossible!
+                </div>
+            </div>
+
+            <div class="step" id="step3">
+                <div class="step-title">
+                    <span class="step-number">3</span>
+                    Share Public Key
+                </div>
+                <div class="step-description">
+                    Your device sends <span class="variable-box">Q</span> to the server during registration. 
+                    The private key <span class="variable-box">d</span> never leaves your device.
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 2: Authentication -->
+        <div class="phase-container hidden" id="phase2">
+            <h2 class="phase-title">Phase 2: Authentication (Signing the Challenge)</h2>
+            
+            <div class="visual-area">
+                <div class="flow-diagram">
+                    <div class="flow-box" id="box-challenge">
+                        <div style="font-size: 2em; margin-bottom: 10px;">🎲</div>
+                        <strong>Challenge H</strong>
+                        <div style="font-size: 0.9em; color: #666; margin-top: 5px;">From server</div>
+                    </div>
+                    <div class="flow-arrow">+</div>
+                    <div class="flow-box" id="box-nonce">
+                        <div style="font-size: 2em; margin-bottom: 10px;">🎯</div>
+                        <strong>Nonce k</strong>
+                        <div style="font-size: 0.9em; color: #666; margin-top: 5px;">Fresh random number</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box" id="box-signature">
+                        <div style="font-size: 2em; margin-bottom: 10px;">✍️</div>
+                        <strong>Signature (r, s)</strong>
+                        <div style="font-size: 0.9em; color: #666; margin-top: 5px;">Proof of possession</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box" id="box-verify">
+                        <div style="font-size: 2em; margin-bottom: 10px;">✅</div>
+                        <strong>Verification</strong>
+                        <div style="font-size: 0.9em; color: #666; margin-top: 5px;">Server checks</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step" id="step4">
+                <div class="step-title">
+                    <span class="step-number">4</span>
+                    Server Sends Challenge
+                </div>
+                <div class="step-description">
+                    The server generates a random challenge <span class="variable-box">H</span> 
+                    (usually a hash of random data plus the domain name) and sends it to your device.
+                </div>
+                <div class="math-formula">H = hash(random_data + domain)</div>
+            </div>
+
+            <div class="step" id="step5">
+                <div class="step-title">
+                    <span class="step-number">5</span>
+                    Generate Fresh Nonce
+                </div>
+                <div class="step-description">
+                    Your device creates a new random number <span class="variable-box">k</span> for this signature only. 
+                    This ensures each signature is unique, even for the same challenge.
+                </div>
+                <div class="math-formula">k = random_number()</div>
+            </div>
+
+            <div class="step" id="step6">
+                <div class="step-title">
+                    <span class="step-number">6</span>
+                    Create Curve Point R
+                </div>
+                <div class="step-description">
+                    Multiply the generator <span class="variable-box">G</span> by the nonce <span class="variable-box">k</span> 
+                    to get a new point <span class="variable-box">R</span> on the elliptic curve. This point has coordinates (x, y).
+                </div>
+                <div class="math-formula">R = k × G = (x, y)</div>
+            </div>
+
+            <div class="step" id="step7">
+                <div class="step-title">
+                    <span class="step-number">7</span>
+                    Extract r from R
+                </div>
+                <div class="step-description">
+                    Take the x-coordinate of point <span class="variable-box">R</span> and call it <span class="variable-box">r</span>. 
+                    This becomes the first part of your signature.
+                </div>
+                <div class="math-formula">r = x-coordinate of R</div>
+            </div>
+
+            <div class="step" id="step8">
+                <div class="step-title">
+                    <span class="step-number">8</span>
+                    Compute s Using Private Key
+                </div>
+                <div class="step-description">
+                    Now the magic happens! Calculate <span class="variable-box">s</span> using your private key <span class="variable-box">d</span>, 
+                    the challenge <span class="variable-box">H</span>, the value <span class="variable-box">r</span>, and the nonce <span class="variable-box">k</span>.
+                </div>
+                <div class="math-formula">s = k⁻¹ × (H + r × d) mod n</div>
+                <div class="step-description" style="margin-top: 10px;">
+                    Where k⁻¹ is the modular inverse of k, and n is the curve order.
+                </div>
+            </div>
+
+            <div class="step" id="step9">
+                <div class="step-title">
+                    <span class="step-number">9</span>
+                    Send Signature to Server
+                </div>
+                <div class="step-description">
+                    Your device sends the pair <span class="variable-box">(r, s)</span> to the server. 
+                    Notice that neither your private key <span class="variable-box">d</span> nor the nonce <span class="variable-box">k</span> are sent!
+                </div>
+            </div>
+
+            <div class="step" id="step10">
+                <div class="step-title">
+                    <span class="step-number">10</span>
+                    Server Verifies Signature
+                </div>
+                <div class="step-description">
+                    The server uses your public key <span class="variable-box">Q</span>, the challenge <span class="variable-box">H</span>, 
+                    and the signature <span class="variable-box">(r, s)</span> to verify you possess the private key, 
+                    without ever learning what <span class="variable-box">d</span> is.
+                </div>
+                <div class="math-formula">Verify: signature_valid(Q, H, r, s) → ✅ or ❌</div>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-title">🔑 Variable Reference</div>
+            <div class="legend-item"><span class="variable-box">G</span> Generator: Fixed point on the elliptic curve (everyone knows this)</div>
+            <div class="legend-item"><span class="variable-box">d</span> Private Key: Your permanent secret number (never leaves your device)</div>
+            <div class="legend-item"><span class="variable-box">Q</span> Public Key: Derived from d, shared with server (Q = d × G)</div>
+            <div class="legend-item"><span class="variable-box">H</span> Challenge: Random data from server (changes each time)</div>
+            <div class="legend-item"><span class="variable-box">k</span> Nonce: Temporary random number for this signature only</div>
+            <div class="legend-item"><span class="variable-box">R</span> Curve Point: Temporary point computed as k × G</div>
+            <div class="legend-item"><span class="variable-box">r</span> First part of signature: x-coordinate of R</div>
+            <div class="legend-item"><span class="variable-box">s</span> Second part of signature: Computed using d, H, r, and k</div>
+            <div class="legend-item"><span class="variable-box">n</span> Curve Order: Fixed parameter of the elliptic curve</div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 10;
+
+        function startDemo() {
+            currentStep = 0;
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('phase1').classList.remove('hidden');
+            document.getElementById('phase2').classList.add('hidden');
+            nextStep();
+        }
+
+        function nextStep() {
+            currentStep++;
+            updateProgress();
+
+            // Deactivate all steps
+            for (let i = 1; i <= totalSteps; i++) {
+                const step = document.getElementById(`step${i}`);
+                if (step) step.classList.remove('active');
+            }
+
+            // Activate current step
+            const currentStepElement = document.getElementById(`step${currentStep}`);
+            if (currentStepElement) {
+                currentStepElement.classList.add('active');
+                currentStepElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            // Highlight flow boxes
+            highlightFlowBoxes();
+
+            // Switch phases
+            if (currentStep === 4) {
+                document.getElementById('phase2').classList.remove('hidden');
+                document.getElementById('phase2').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            // Disable next button at the end
+            if (currentStep >= totalSteps) {
+                document.getElementById('nextBtn').disabled = true;
+            }
+        }
+
+        function highlightFlowBoxes() {
+            // Remove all highlights
+            document.querySelectorAll('.flow-box').forEach(box => box.classList.remove('highlight'));
+
+            // Add highlights based on current step
+            const highlights = {
+                1: ['box-private'],
+                2: ['box-generator', 'box-private', 'box-public'],
+                3: ['box-public', 'box-server'],
+                4: ['box-challenge'],
+                5: ['box-nonce'],
+                6: ['box-nonce'],
+                7: ['box-nonce'],
+                8: ['box-signature'],
+                9: ['box-signature'],
+                10: ['box-verify']
+            };
+
+            const boxesToHighlight = highlights[currentStep] || [];
+            boxesToHighlight.forEach(boxId => {
+                const box = document.getElementById(boxId);
+                if (box) box.classList.add('highlight');
+            });
+        }
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function resetDemo() {
+            currentStep = 0;
+            updateProgress();
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('phase1').classList.remove('hidden');
+            document.getElementById('phase2').classList.add('hidden');
+            
+            // Deactivate all steps
+            for (let i = 1; i <= totalSteps; i++) {
+                const step = document.getElementById(`step${i}`);
+                if (step) step.classList.remove('active');
+            }
+
+            // Remove all highlights
+            document.querySelectorAll('.flow-box').forEach(box => box.classList.remove('highlight'));
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Simple elliptic curve visualization
+        function drawCurve() {
+            const canvas = document.getElementById('curveCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // This is a simplified visualization, not an actual elliptic curve
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw axes
+            ctx.strokeStyle = '#ddd';
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height / 2);
+            ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+            
+            // Draw curve-like shape
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x++) {
+                const t = (x / canvas.width) * 4 * Math.PI;
+                const y = canvas.height / 2 + Math.sin(t) * (canvas.height / 3) * Math.exp(-t / 10);
+                if (x === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+            
+            // Draw point G
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(100, canvas.height / 2 - 80, 8, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#333';
+            ctx.font = '14px sans-serif';
+            ctx.fillText('G', 110, canvas.height / 2 - 75);
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('curveCanvas');
+            if (canvas && canvas.getContext) {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = 400;
+                drawCurve();
+            }
+        });
+    </script>
+</body>
+</html>
